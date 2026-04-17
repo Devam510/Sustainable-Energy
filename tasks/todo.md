@@ -1,0 +1,11 @@
+- Problem Statement: Separate inline CSS and JavaScript from `index.html` into separate files (`style.css` and `script.js`), and push the resulting code to the provided GitHub repository (`https://github.com/Devam510/Sustainable-Energy`).
+- Step 1: Extract `<style>` content from `index.html` into a new `style.css` file and add a `<link>` in `index.html`.
+  - Expected output: `style.css` is created, `index.html` is updated.
+  - Verification: Check file existence and correct `<link>` tag.
+- Step 2: Extract `<script>` content from `index.html` into a new `script.js` file and add a `<script src="...">` tag in `index.html`.
+  - Expected output: `script.js` is created, `index.html` is updated.
+  - Verification: Check file existence and correct `<script>` tag.
+- Step 3: Initialize/configure Git, commit changes, and push to `https://github.com/Devam510/Sustainable-Energy`.
+  - Expected output: Code is pushed to the remote repository.
+  - Verification: `git status` is clean, and remote output confirms push.
+- Risk/Uncertainty flags: Remote credentials might not be configured correctly, or the remote repository might already contain conflicting files.

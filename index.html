@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudSustain — Cloud Cost & Carbon Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">Cloud<em>Sustain</em></div>
+      <div class="tagline">Cloud Cost &amp; Carbon Intelligence</div>
+    </div>
+    <div class="header-right">
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="goPage('calc',this)">💸 Cost Calculator</button>
+        <button class="nav-tab" onclick="goPage('ai',this)">🤖 AI Token Energy</button>
+        <button class="nav-tab" onclick="goPage('compare',this)">📊 Platform Compare</button>
+      </nav>
+      <div class="toggle-wrap">
+        <span class="toggle-emoji">🌙</span>
+        <button class="theme-btn" onclick="toggleTheme()" title="Toggle light/dark"></button>
+        <span class="toggle-emoji">☀️</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ PAGE 1: COST CALCULATOR ══════════════ -->
+<section class="page active" id="page-calc">
+  <div class="sh">
+    <div class="badge">⚡ Live Calculator</div>
+    <h2>Cloud <span class="accent">Cost</span> Calculator</h2>
+    <p>Adjust resource requirements — all costs update instantly across AWS, GCP &amp; Azure.</p>
+  </div>
+  <div class="g-main">
+    <!-- INPUTS -->
+    <div>
+      <div class="card mb16">
+        <div class="card-title">Resource Requirements</div>
+        <div class="input-group">
+          <div class="input-label"><span>vCPU Cores</span><div class="input-val" id="v-vcpu">4</div></div>
+          <input type="range" id="r-vcpu" min="1" max="64" value="4" oninput="sync('vcpu',this,'')">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>RAM (GB)</span><div class="input-val" id="v-ram">16 GB</div></div>
+          <input type="range" id="r-ram" min="1" max="256" value="16" oninput="sync('ram',this,' GB')">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Storage (GB)</span><div class="input-val" id="v-storage">100 GB</div></div>
+          <input type="range" id="r-storage" min="10" max="5000" value="100" oninput="sync('storage',this,' GB')">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Data Transfer (GB/mo)</span><div class="input-val" id="v-transfer">50 GB</div></div>
+          <input type="range" id="r-transfer" min="0" max="2000" value="50" oninput="sync('transfer',this,' GB')">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Hours / Month</span><div class="input-val" id="v-hours">720 hrs</div></div>
+          <input type="range" id="r-hours" min="1" max="744" value="720" oninput="sync('hours',this,' hrs')">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Region</div>
+        <select class="sel" id="region" onchange="recalc()">
+          <option value="us">🇺🇸 US East / West</option>
+          <option value="eu">🇪🇺 Europe</option>
+          <option value="ap">🌏 Asia Pacific</option>
+          <option value="in">🇮🇳 India (Mumbai)</option>
+        </select>
+        <div class="tip mt16"><p><strong>Tip:</strong> GCP US-Central has the lowest carbon intensity due to high renewable mix — best for sustainable workloads.</p></div>
+      </div>
+    </div>
+    <!-- RESULTS -->
+    <div>
+      <div class="g3 mb16" id="stat-tiles"></div>
+      <div class="g2 mb16">
+        <div class="card">
+          <div class="card-title">Monthly Cost Breakdown (USD)</div>
+          <div class="ch260"><canvas id="chartBar"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cost Distribution by Provider</div>
+          <div class="ch260"><canvas id="chartDonut"></canvas></div>
+        </div>
+      </div>
+      <div class="card mb16">
+        <div class="card-title">Cost Breakdown by Component</div>
+        <table class="ctable">
+          <thead><tr><th>Component</th><th style="color:var(--aws)">AWS</th><th style="color:var(--gcp)">GCP</th><th style="color:var(--azure)">Azure</th></tr></thead>
+          <tbody id="breakdown-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Sustainability &amp; Carbon Footprint</div>
+        <div id="green-cards"></div>
+        <div class="divider"></div>
+        <div class="ch260"><canvas id="chartGreen"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PAGE 2: AI TOKEN ENERGY ══════════════ -->
+<section class="page" id="page-ai">
+  <div class="sh">
+    <div class="badge">🤖 AI Sustainability</div>
+    <h2>Sustainable <span class="accent">Token</span> Calculator</h2>
+    <p>Estimate the energy and carbon cost of AI inference at scale — and discover optimisation strategies.</p>
+  </div>
+  <div class="tok-grid">
+    <div>
+      <div class="card mb16">
+        <div class="card-title">Select AI Model</div>
+        <div class="model-grid" id="model-btns"></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-title">Usage Parameters</div>
+        <div class="input-group">
+          <div class="input-label"><span>Tokens per Request</span><div class="input-val" id="v-tpr">1,000</div></div>
+          <input type="range" id="r-tpr" min="100" max="32000" value="1000" oninput="syncAI('tpr',this)">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Requests per Day</span><div class="input-val" id="v-rpd">1,000</div></div>
+          <input type="range" id="r-rpd" min="1" max="1000000" value="1000" oninput="syncAI('rpd',this)">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Days per Month</span><div class="input-val" id="v-days">30</div></div>
+          <input type="range" id="r-days" min="1" max="31" value="30" oninput="syncAI('days',this)">
+        </div>
+        <div class="input-group">
+          <div class="input-label"><span>Cloud Provider</span></div>
+          <select class="sel" id="ai-prov" onchange="recalcAI()">
+            <option value="aws">AWS (us-east)</option>
+            <option value="gcp">GCP (us-central)</option>
+            <option value="azure">Azure (eastus)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="g2 mb16">
+        <div class="ebox"><div style="font-size:.69rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;">Monthly Energy</div><div class="ebig" id="ai-energy">0.00</div><div class="eunit">kWh / month</div></div>
+        <div class="ebox"><div style="font-size:.69rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;">CO₂ Emissions</div><div class="ebig" id="ai-co2" style="color:var(--amber)">0.00</div><div class="eunit">kg CO₂ / month</div></div>
+        <div class="ebox"><div style="font-size:.69rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;">Monthly Tokens</div><div class="ebig" id="ai-tokens" style="color:var(--blue)">0</div><div class="eunit">million tokens</div></div>
+        <div class="ebox"><div style="font-size:.69rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1.5px;">Estimated Cost</div><div class="ebig" id="ai-cost" style="color:var(--green)">$0</div><div class="eunit">USD / month</div></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-title">Energy Breakdown</div>
+        <div id="ai-breakdown"></div>
+      </div>
+      <div class="card mb16">
+        <div class="card-title">CO₂ by Provider (Same Workload)</div>
+        <div class="ch260"><canvas id="chartAI"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Optimisation Strategies</div>
+        <div id="ai-tips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PAGE 3: PLATFORM COMPARE ══════════════ -->
+<section class="page" id="page-compare">
+  <div class="sh">
+    <div class="badge">📊 Deep Comparison</div>
+    <h2>Platform <span class="accent">Comparison</span></h2>
+    <p>Evaluate AWS, GCP &amp; Azure across pricing, scalability, performance, and sustainability — like real-world e-commerce systems.</p>
+  </div>
+  <div class="card mb16" style="overflow-x:auto;">
+    <div class="card-title">Feature &amp; Capability Matrix</div>
+    <table class="cmptable">
+      <thead>
+        <tr>
+          <th style="width:210px">Feature</th>
+          <th><div class="phd"><div class="phd-dot" style="background:var(--aws)"></div>AWS</div></th>
+          <th><div class="phd"><div class="phd-dot" style="background:var(--gcp)"></div>GCP</div></th>
+          <th><div class="phd"><div class="phd-dot" style="background:var(--azure)"></div>Azure</div></th>
+        </tr>
+      </thead>
+      <tbody id="cmp-body"></tbody>
+    </table>
+  </div>
+  <div class="g2 mb16">
+    <div class="card">
+      <div class="card-title">Multi-Dimension Score Radar</div>
+      <div class="ch300"><canvas id="chartRadar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Scalability vs Performance Index</div>
+      <div class="ch300"><canvas id="chartScatter"></canvas></div>
+    </div>
+  </div>
+  <div class="g3 mb20" id="cmp-tiles"></div>
+  <div class="card">
+    <div class="card-title">Use-Case Recommendations</div>
+    <div id="use-cases"></div>
+  </div>
+</section>
+
+<footer>
+  <p>CloudSustain Dashboard · Sustainable Energy Project</p>
+  <div class="fn">Prices are approximate. Always verify with official provider calculators.</div>
+</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
